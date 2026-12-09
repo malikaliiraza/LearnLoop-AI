@@ -1,4 +1,5 @@
 # LearnLoop AI
+Live demo: https://learnloopai-pk.web.app
 
 > **v0.2.1** (November 2026). A Flutter app that turns the student's own notes into quizzes: it builds questions from what they wrote, and when an answer is wrong, an AI tutor re-explains the concept in simple Urdu or English instead of just saying "wrong". Missed topics come back on a spaced-repetition schedule, so revision happens before the exam, not the night before.
 
