@@ -7,6 +7,7 @@ import '../domain/quiz_generator.dart';
 import '../../tutor/domain/ai_tutor.dart';
 import '../../review/data/repositories/review_repository.dart';
 import '../../review/domain/spaced_repetition.dart';
+import '../../../core/app_theme.dart';
 
 /// One question at a time. Tapping an option reveals whether it was right
 /// and the tutor's re-explanation — which names the answer actually picked
@@ -92,7 +93,7 @@ class _QuizScreenState extends State<QuizScreen> {
         title: Text(widget.note.title),
         actions: [
           PopupMenuButton<TutorLanguage>(
-            icon: const Icon(Icons.translate),
+            icon: const Icon(Icons.translate, size: 20),
             tooltip: 'Tutor language',
             onSelected: (value) => setState(() => _language = value),
             itemBuilder: (context) => const [
@@ -133,39 +134,79 @@ class _QuizScreenState extends State<QuizScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(
-            'Question ${_index + 1} of ${_questions.length}',
-            style: theme.textTheme.labelLarge,
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Question ${_index + 1} of ${_questions.length}',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: AppTheme.textMuted,
+                      fontFeatures: AppTheme.tabular,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(4),
+                    child: LinearProgressIndicator(
+                      minHeight: 4,
+                      value: (_index + (_selected != null ? 1 : 0)) /
+                          _questions.length,
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  // Signature: the margin rule from an exercise book.
+                  Container(
+                    decoration: const BoxDecoration(
+                      border: Border(
+                        left: BorderSide(color: AppTheme.accent, width: 3),
+                      ),
+                    ),
+                    padding: const EdgeInsets.only(left: 12),
+                    child: Text(
+                      _current.question,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 8),
-          LinearProgressIndicator(
-            value: (_index + (_selected != null ? 1 : 0)) / _questions.length,
-          ),
-          const SizedBox(height: 20),
-          Text(_current.question, style: theme.textTheme.titleLarge),
-          const SizedBox(height: 20),
+          const SizedBox(height: 16),
           for (var i = 0; i < _current.options.length; i++)
             Padding(
-              padding: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.only(bottom: 8),
               child: _optionButton(i, answered, theme),
             ),
           if (answered) ...[
             const SizedBox(height: 8),
             Card(
-              color: _current.isCorrect(_selected!)
-                  ? Colors.green.shade50
-                  : Colors.amber.shade50,
               child: Padding(
                 padding: const EdgeInsets.all(16),
-                child: Text(
-                  tutor.explain(
-                    _current,
-                    wasCorrect: _current.isCorrect(_selected!),
-                    chosenAnswer: _current.isCorrect(_selected!)
-                        ? null
-                        : _current.options[_selected!],
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border(
+                      left: BorderSide(
+                        color: _current.isCorrect(_selected!)
+                            ? AppTheme.correctGreen
+                            : AppTheme.reviewAmber,
+                        width: 3,
+                      ),
+                    ),
                   ),
-                  style: theme.textTheme.bodyMedium,
+                  padding: const EdgeInsets.only(left: 12),
+                  child: Text(
+                    tutor.explain(
+                      _current,
+                      wasCorrect: _current.isCorrect(_selected!),
+                      chosenAnswer: _current.isCorrect(_selected!)
+                          ? null
+                          : _current.options[_selected!],
+                    ),
+                    style: theme.textTheme.bodyMedium,
+                  ),
                 ),
               ),
             ),
@@ -173,7 +214,9 @@ class _QuizScreenState extends State<QuizScreen> {
             ElevatedButton(
               onPressed: _next,
               child: Text(
-                _index + 1 >= _questions.length ? 'See result' : 'Next question',
+                _index + 1 >= _questions.length
+                    ? 'See result'
+                    : 'Next question',
               ),
             ),
           ],
@@ -183,26 +226,43 @@ class _QuizScreenState extends State<QuizScreen> {
   }
 
   Widget _optionButton(int i, bool answered, ThemeData theme) {
-    Color? color;
-    if (answered) {
-      if (i == _current.correctIndex) {
-        color = Colors.green.shade100;
-      } else if (i == _selected) {
-        color = Colors.red.shade100;
-      }
+    Color border = AppTheme.hairline;
+    IconData? mark;
+    Color? markColor;
+    if (answered && i == _current.correctIndex) {
+      border = AppTheme.correctGreen;
+      mark = Icons.check;
+      markColor = AppTheme.correctGreen;
+    } else if (answered && i == _selected) {
+      border = AppTheme.wrongRed;
+      mark = Icons.close;
+      markColor = AppTheme.wrongRed;
     }
     return Material(
-      color: color ?? theme.cardTheme.color,
+      color: AppTheme.surface,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: theme.dividerColor),
+        borderRadius: BorderRadius.circular(AppTheme.radiusOption),
+        side: BorderSide(color: border, width: mark == null ? 1.2 : 1.5),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusOption),
         onTap: () => _answer(i),
         child: Padding(
           padding: const EdgeInsets.all(16),
-          child: Text(_current.options[i]),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  _current.options[i],
+                  style: theme.textTheme.bodyLarge,
+                ),
+              ),
+              if (mark != null) ...[
+                const SizedBox(width: 8),
+                Icon(mark, size: 20, color: markColor),
+              ],
+            ],
+          ),
         ),
       ),
     );
@@ -225,21 +285,43 @@ class _QuizScreenState extends State<QuizScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.emoji_events, size: 64, color: Colors.amber),
-          const SizedBox(height: 16),
-          Text(
-            'You scored $_score out of ${_questions.length}',
-            style: theme.textTheme.headlineSmall,
-            textAlign: TextAlign.center,
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                children: [
+                  Text(
+                    'You scored',
+                    style: theme.textTheme.bodySmall
+                        ?.copyWith(color: AppTheme.textMuted),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    '$_score of ${_questions.length}',
+                    style: const TextStyle(
+                      fontSize: 40,
+                      height: 1.1,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.accent,
+                      fontFeatures: AppTheme.tabular,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 20),
           Text(reviewLine, textAlign: TextAlign.center),
           if (nextReview != null) ...[
             const SizedBox(height: 8),
             Text(
               'Next review: ${nextReview.day}/${nextReview.month}/${nextReview.year}',
               textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: AppTheme.textMuted,
+                fontFeatures: AppTheme.tabular,
+              ),
             ),
           ],
           if (_reviewsSaved) ...[
