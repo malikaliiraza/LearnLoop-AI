@@ -1,4 +1,4 @@
-/// App-wide constants for LearnLoop AI (v0.2.0).
+/// App-wide constants for LearnLoop AI (v0.2.3).
 class AppConstants {
   AppConstants._();
 
