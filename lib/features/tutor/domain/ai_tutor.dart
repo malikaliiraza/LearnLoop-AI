@@ -29,10 +29,8 @@ class AiTutor {
   }) {
     if (wasCorrect) {
       return switch (language) {
-        TutorLanguage.english =>
-          'Correct — well done. ${question.explanation}',
-        TutorLanguage.urdu =>
-          'Sahi jawab — shabash! ${question.explanation}',
+        TutorLanguage.english => 'Correct — well done. ${question.explanation}',
+        TutorLanguage.urdu => 'Sahi jawab. Shabash. ${question.explanation}',
       };
     }
     final picked = chosenAnswer == null
