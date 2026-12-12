@@ -110,13 +110,13 @@ class _ImportScreenState extends State<ImportScreen> {
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _busy ? null : _pickTextFile,
-              icon: const Icon(Icons.description),
+              icon: const Icon(Icons.description, size: 20),
               label: const Text('Import a .txt file'),
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
               onPressed: _busy ? null : _pickPdfFile,
-              icon: const Icon(Icons.picture_as_pdf),
+              icon: const Icon(Icons.picture_as_pdf, size: 20),
               label: const Text('Import a PDF'),
             ),
             const SizedBox(height: 12),
@@ -124,7 +124,6 @@ class _ImportScreenState extends State<ImportScreen> {
               'PDFs need a text layer to quiz from. Scanned pages are '
               'pictures, not text — for those, paste the text above.',
               style: theme.textTheme.bodySmall,
-              textAlign: TextAlign.center,
             ),
             if (_busy) ...[
               const SizedBox(height: 16),
