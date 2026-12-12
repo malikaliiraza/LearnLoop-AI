@@ -48,8 +48,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
     return null;
   }
 
-  String _dateLabel(DateTime date) =>
-      '${date.day}/${date.month}/${date.year}';
+  String _dateLabel(DateTime date) => '${date.day}/${date.month}/${date.year}';
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +84,7 @@ class _ReviewScreenState extends State<ReviewScreen> {
                                 : 'From “${note.title}” · '
                                     'due since ${_dateLabel(card.dueDate)}',
                           ),
-                          trailing: ElevatedButton(
+                          trailing: OutlinedButton(
                             onPressed: note == null
                                 ? null
                                 : () async {
