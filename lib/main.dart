@@ -16,6 +16,15 @@ class LearnLoopApp extends StatelessWidget {
       title: 'LearnLoop AI',
       theme: AppTheme.light(),
       debugShowCheckedModeBanner: false,
+      builder: (context, child) => ColoredBox(
+        color: AppTheme.background,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1100),
+            child: child,
+          ),
+        ),
+      ),
       home: const HomeScreen(),
     );
   }
