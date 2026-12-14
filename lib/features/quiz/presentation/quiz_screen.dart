@@ -5,6 +5,7 @@ import '../../notes/data/models/study_note.dart';
 import '../data/models/quiz_question.dart';
 import '../domain/quiz_generator.dart';
 import '../../tutor/domain/ai_tutor.dart';
+import '../../analytics/data/topic_stats_repository.dart';
 import '../../review/data/repositories/review_repository.dart';
 import '../../review/domain/spaced_repetition.dart';
 import '../../../core/app_theme.dart';
@@ -34,6 +35,7 @@ class _QuizScreenState extends State<QuizScreen> {
   bool _finished = false;
   final List<String> _missedTopics = [];
   final Map<String, bool> _results = {};
+  final List<(String, bool)> _answerHistory = [];
   bool _reviewsSaved = false;
   TutorLanguage _language = TutorLanguage.english;
 
@@ -54,6 +56,7 @@ class _QuizScreenState extends State<QuizScreen> {
     setState(() {
       _selected = selected;
       _results[_current.topic] = correct;
+      _answerHistory.add((_current.topic, correct));
       if (correct) {
         _score += 1;
       } else {
@@ -81,6 +84,12 @@ class _QuizScreenState extends State<QuizScreen> {
     final repository = ReviewRepository(prefs);
     for (final entry in _results.entries) {
       await repository.recordAnswer(entry.key, entry.value ? 4 : 2);
+    }
+    // Weak-topic analytics counts every answered question, including a
+    // topic asked twice in one quiz.
+    final statsRepository = TopicStatsRepository(prefs);
+    for (final (topic, correct) in _answerHistory) {
+      await statsRepository.recordAnswer(topic, correct);
     }
     if (mounted) setState(() => _reviewsSaved = true);
   }
