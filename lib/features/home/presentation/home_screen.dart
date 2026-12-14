@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../analytics/data/topic_stats_repository.dart';
+import '../../analytics/domain/topic_stats.dart';
+import '../../analytics/presentation/analytics_screen.dart';
 import '../../notes/data/models/study_note.dart';
 import '../../notes/data/repositories/note_repository.dart';
 import '../../notes/presentation/import_screen.dart';
@@ -21,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   List<StudyNote> _notes = [];
   int _dueCount = 0;
+  TopicStat? _weakest;
   bool _loading = true;
 
   @override
@@ -34,6 +38,8 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _notes = NoteRepository(prefs).loadNotes();
       _dueCount = ReviewRepository(prefs).dueCards().length;
+      _weakest =
+          AnalyticsSummary(TopicStatsRepository(prefs).loadStats()).weakest;
       _loading = false;
     });
   }
@@ -43,6 +49,13 @@ class _HomeScreenState extends State<HomeScreen> {
       MaterialPageRoute<bool>(builder: (_) => const ImportScreen()),
     );
     if (imported == true) _load();
+  }
+
+  Future<void> _openAnalytics() async {
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => const AnalyticsScreen()),
+    );
+    _load();
   }
 
   Future<void> _openReview() async {
@@ -108,6 +121,31 @@ class _HomeScreenState extends State<HomeScreen> {
                         trailing: OutlinedButton(
                           onPressed: _openReview,
                           child: const Text('Review'),
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (_weakest != null) ...[
+                    const SizedBox(height: 12),
+                    Card(
+                      child: ListTile(
+                        leading: const Icon(
+                          Icons.bar_chart,
+                          size: 20,
+                          color: AppTheme.reviewAmber,
+                        ),
+                        title: Text(
+                          'Weakest topic: ${_weakest!.topic} '
+                          '(${_weakest!.accuracyPercent}% right)',
+                          style: theme.textTheme.titleMedium
+                              ?.copyWith(fontFeatures: AppTheme.tabular),
+                        ),
+                        subtitle: const Text(
+                          'See every topic, weakest first, and practise it.',
+                        ),
+                        trailing: OutlinedButton(
+                          onPressed: _openAnalytics,
+                          child: const Text('Weak topics'),
                         ),
                       ),
                     ),
