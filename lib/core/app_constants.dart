@@ -1,4 +1,4 @@
-/// App-wide constants for LearnLoop AI (v0.2.3).
+/// App-wide constants for LearnLoop AI (v0.3.0).
 class AppConstants {
   AppConstants._();
 
@@ -21,4 +21,5 @@ class AppConstants {
 
   static const String notesStorageKey = 'learnloop_notes_v1';
   static const String reviewCardsStorageKey = 'learnloop_review_cards_v1';
+  static const String topicStatsStorageKey = 'learnloop_topic_stats_v1';
 }
