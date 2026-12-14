@@ -1,11 +1,12 @@
 # LearnLoop AI
 
-> **v0.2.3** (December 2026). A Flutter app that turns the student's own notes into quizzes: it builds questions from what they wrote, and when an answer is wrong, an AI tutor re-explains the concept in simple Urdu or English instead of just saying "wrong". Missed topics come back on a spaced-repetition schedule, so revision happens before the exam, not the night before.
+> **v0.3.0** (December 2026). A Flutter app that turns the student's own notes into quizzes: it builds questions from what they wrote, and when an answer is wrong, an AI tutor re-explains the concept in simple Urdu or English instead of just saying "wrong". Missed topics come back on a spaced-repetition schedule, so revision happens before the exam, not the night before.
 
 **What makes it different:** most quiz apps ship a fixed question bank. LearnLoop AI quizzes you on *your own* notes — the PDF or pages you are actually studying — and the tutor is the point: a wrong answer triggers a re-explanation in simple language, in English or Roman Urdu, so a student in Pakistan can understand the concept, not just memorise the answer. Spaced repetition (SM-2) then schedules the weak topics to return at the right time.
 
-## What is built now — v0.2.3
+## What is built now — v0.3.0
 
+- **Weak-topic analytics (v0.3.0):** every answered question is recorded per topic on the device. The Weak topics page lists each topic weakest first with its accuracy, right/wrong counts and last-practised date, flags Weak (under 50% right) and Mastered (at least 3 attempts, at least 80% right), shows overall accuracy, and offers a Practice button that opens a short quiz on that topic alone. The home screen surfaces your weakest topic once you have answered a quiz.
 - **Contrast and width fix (v0.2.3):** deeper warm background, white cards with visible borders, deep teal app bar, content capped at 1100px on wide screens.
 - **Interface refresh (v0.2.2):** the violet/lavender theme is replaced by a warm paper palette with one deep teal ink accent, quiet chrome, and the question card and score as the bright moments. No feature changes.
 - **Android platform support (v0.2.1):** the app now builds for Android from a fresh clone (`android/`, package `com.malikaliiraza.learnloop_ai`, display name "LearnLoop AI").
@@ -21,7 +22,6 @@
 ## Roadmap
 
 - Real AI quiz generation and tutor via an LLM, with the same quiz format.
-- Weak-topic analytics: which topics you keep missing, and why.
 - Urdu interface alongside English; Urdu voice re-explanation.
 - Teacher mode: share a note set with a class and track the class's weak topics.
 
